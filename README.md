@@ -11,12 +11,15 @@ Restores photos taken in bad conditions: **low light** (night, dark rooms) and *
 
 ```bash
 pip install -r requirements.txt
+python -m visrest app                                   # desktop app
 python -m visrest lowlight samples/dark_cat.jpg --out output
 python -m visrest dehaze   samples/hazy_coffee.jpg --out output
 python -m visrest auto     my_photo.jpg --out output     # picks the right method
 ```
 
-Each run saves the restored image and a `_steps.jpg` strip: input → intermediate maps → result.
+In the app: open a photo (or drag one in, or click a sample), drag the orange line to compare before and after, and move the sliders to see the effect live. **Webcam** restores live video with faster settings. The side panel shows the maps each method computed.
+
+On the command line, each run saves the restored image and a `_steps.jpg` strip: input → intermediate maps → result.
 
 Options: `--gamma 0.4` makes low-light results brighter (default 0.6); `--dual` also fixes over-exposed areas (DUAL method, Zhang et al. 2019).
 
@@ -33,7 +36,7 @@ Options: `--gamma 0.4` makes low-light results brighter (default 0.6); `--dual` 
 ## Status
 
 - [x] Step 1: both algorithms and a command-line tool
-- [ ] Step 2: desktop app with before/after slider
+- [x] Step 2: desktop app with before/after slider, live sliders, webcam mode
 - [ ] Step 3: comparison with histogram equalisation and quality scores
 - [ ] Step 4: report and gala demo
 
