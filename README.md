@@ -37,7 +37,18 @@ Options: `--gamma 0.4` makes low-light results brighter (default 0.6); `--dual` 
 
 - [x] Step 1: both algorithms and a command-line tool
 - [x] Step 2: desktop app with before/after slider, live sliders, webcam mode
-- [ ] Step 3: comparison with histogram equalisation and quality scores
+- [x] Step 3: comparison with histogram equalisation, CLAHE and gamma, PSNR/SSIM scores
+
+## Evaluation
+
+```bash
+python -m visrest evaluate --clear my_clear_photos/ --out evaluation      # synthetic dark + hazy versions
+python -m visrest evaluate --pairs LOL/eval15/low LOL/eval15/high --out evaluation_lol   # real pairs
+```
+
+Writes `results.md` (table), `scores.csv`, `scores.png` (chart) and `grid_*.jpg` (input, every method, true image). The LOL dataset (500 real low/normal-light pairs, Wei et al., BMVC 2018) is available from its project page, https://daooshee.github.io/BMVC2018website/.
+
+Note: the synthetic darkening includes a power curve, which plain gamma correction inverts almost exactly, so synthetic tests favour gamma. Real pairs (LOL) are the fairer low-light test.
 - [ ] Step 4: report and gala demo
 
 ## References

@@ -4,6 +4,7 @@
   python -m visrest dehaze    photo.jpg            remove haze / fog
   python -m visrest auto      photo.jpg            decide which one is needed
   python -m visrest app                            open the desktop app
+  python -m visrest evaluate --clear photos/       compare with baselines (scores, charts)
 
 Each command writes two files next to the input (or into --out):
   photo_<method>.jpg          the restored image
@@ -62,7 +63,10 @@ def run(method, path, out_dir=None, gamma=0.6, dual=False):
 
 def main(argv=None):
     p = argparse.ArgumentParser(prog="visrest", description="Visibility restoration: low light and haze")
-    p.add_argument("method", choices=["lowlight", "dehaze", "auto", "app"])
+    p.add_argument("method", choices=["lowlight", "dehaze", "auto", "app", "evaluate"])
+    p.add_argument("--clear", default=None, help="evaluate: folder of clear photos to degrade")
+    p.add_argument("--pairs", nargs=2, default=None, metavar=("LOW_DIR", "HIGH_DIR"),
+                   help="evaluate: real low/high pairs with matching names (e.g. LOL)")
     p.add_argument("images", nargs="*")
     p.add_argument("--out", default=None, help="output folder (default: next to the input)")
     p.add_argument("--gamma", type=float, default=0.6, help="low light: smaller = brighter (0.4-0.9)")
@@ -71,6 +75,15 @@ def main(argv=None):
     if a.method == "app":
         from .app import main as app_main
         return app_main(a.images[:1])
+    if a.method == "evaluate":
+        from .evaluate import build_cases, evaluate
+        cases = build_cases(a.clear, a.pairs)
+        if not cases:
+            p.error("no test images: use --clear FOLDER or --pairs LOW_DIR HIGH_DIR")
+        out = a.out or "evaluation"
+        evaluate(cases, out)
+        print(f"wrote {out}/results.md, scores.csv, scores.png and grid_*.jpg")
+        return
     if not a.images:
         p.error("give at least one image")
     for path in a.images:
