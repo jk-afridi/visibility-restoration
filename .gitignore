@@ -3,3 +3,6 @@ __pycache__/
 venv/
 .venv/
 output/
+eval15/
+our485/
+*.zip
